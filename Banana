@@ -1,0 +1,54 @@
+-- Бананы кружатся вокруг игрока | Ragdoll Battlegrounds
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+local RunService = game:GetService("RunService")
+
+-- Настройки
+local radius = 8          -- расстояние от игрока
+local speed = 2           -- скорость вращения (чем больше — тем быстрее)
+local height = 4          -- высота над землёй
+local bananaCount = 6     -- сколько бананов
+
+local bananas = {}
+
+-- Создаём бананы
+for i = 1, bananaCount do
+    local banana = Instance.new("MeshPart")
+    banana.Name = "OrbitBanana"
+    banana.MeshId = "rbxassetid://28937301"  -- классический банан
+    banana.TextureId = "rbxassetid://28937670"
+    banana.Size = Vector3.new(2, 1, 1)
+    banana.Material = Enum.Material.SmoothPlastic
+    banana.Color = Color3.fromRGB(255, 255, 0)
+    banana.CanCollide = false
+    banana.Anchored = true
+    banana.Parent = character
+    
+    table.insert(bananas, banana)
+end
+
+-- Вращение
+local angle = 0
+RunService.Heartbeat:Connect(function(dt)
+    if not character:FindFirstChild("HumanoidRootPart") then return end
+    
+    local root = character.HumanoidRootPart
+    angle = angle + speed * dt * 50
+    
+    for i, banana in ipairs(bananas) do
+        local offset = (i - 1) * (360 / bananaCount)
+        local rad = math.rad(angle + offset)
+        
+        local x = math.cos(rad) * radius
+        local z = math.sin(rad) * radius
+        
+        banana.CFrame = CFrame.new(
+            root.Position.X + x,
+            root.Position.Y + height,
+            root.Position.Z + z
+        ) * CFrame.Angles(0, math.rad(angle * 2 + offset), 0)  -- дополнительное вращение банана
+    end
+end)
+
+print("🍌 Бананы кружатся вокруг тебя! Перезайди в персонажа если пропад
